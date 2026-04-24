@@ -1,0 +1,500 @@
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+
+<button onclick="toggleSection('analytics')">📊 Analytics</button>
+<button onclick="toggleSection('products')">📦 Products</button>
+<button onclick="toggleSection('activity')">📅 Activity</button>
+<button onclick="showAll()">🏠 Home</button>
+
+</div>
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+body{
+margin:0;
+font-family:Arial, sans-serif;
+background:linear-gradient(135deg,#0f172a,#020617);
+color:white;
+}
+
+.section{
+margin-top:10px;
+}
+button{
+padding:8px 12px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+background:#1e293b;
+color:white;
+}
+button:hover{
+background:#38bdf8;
+}
+
+.container{
+padding:15px;
+}
+
+h2{
+text-align:center;
+color:#38bdf8;
+margin-bottom:15px;
+}
+
+/* INPUTS */
+input{
+width:100%;
+padding:10px;
+margin:6px 0;
+border-radius:10px;
+border:none;
+background:#1e293b;
+color:white;
+}
+
+/* BUTTONS */
+button{
+padding:10px;
+border:none;
+border-radius:10px;
+margin-top:5px;
+cursor:pointer;
+font-weight:bold;
+transition:0.2s;
+}
+
+/* BUTTON COLORS */
+.add-btn{
+background:linear-gradient(45deg,#22c55e,#16a34a);
+color:white;
+}
+
+.sell-btn{
+background:linear-gradient(45deg,#3b82f6,#2563eb);
+color:white;
+}
+
+.edit-btn{
+background:linear-gradient(45deg,#f59e0b,#d97706);
+color:white;
+}
+
+.delete-btn{
+background:linear-gradient(45deg,#ef4444,#b91c1c);
+color:white;
+}
+
+button:active{
+transform:scale(0.95);
+}
+
+/* CARDS */
+.card{
+background:rgba(255,255,255,0.05);
+border:1px solid rgba(255,255,255,0.1);
+padding:12px;
+margin:10px 0;
+border-radius:16px;
+backdrop-filter:blur(12px);
+box-shadow:0 0 20px rgba(0,0,0,0.5);
+}
+
+/* STATS GRID */
+.stats{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+}
+
+.stat-card{
+background:rgba(255,255,255,0.05);
+padding:10px;
+border-radius:12px;
+text-align:center;
+font-weight:bold;
+color:#38bdf8;
+}
+
+</style>
+</head>
+
+<body>
+
+  <h2>👋 Welcome, {{ username }}</h2>  
+
+<div class="container">
+
+<h2>📊 Business Dashboard</h2>
+
+<button onclick="manualRefresh()" style="
+background:#22c55e;
+color:white;
+padding:10px;
+border:none;
+border-radius:10px;
+font-weight:bold;
+margin-bottom:10px;
+">
+🔄 Refresh Dashboard
+</button>
+
+<!-- 🔷 ANALYTICS -->
+<div class="card">
+<h3 style="color:#38bdf8">📈 Analytics</h3>
+<div id="statsBox" class="stats"></div>
+</div>
+
+<div class="card">
+<h3 style="color:#38bdf8">📅 Last 30 Days Activity</h3>
+<div id="activityBox"></div>
+</div>
+
+<div id="analyticsSection" class="section">
+<h3>📊 Analytics</h3>
+<div id="statsBox"></div>
+</div>
+
+<div id="activitySection" class="section">
+<h3>📅 Activity</h3>
+<div id="activityBox"></div>
+</div>
+
+<!-- 🔷 ADD PRODUCT -->
+<div class="card">
+<h3 style="color:#22c55e">➕ Add Product</h3>
+
+<input id="name" placeholder="Product Name">
+<input id="buying" placeholder="Buying Price">
+<input id="selling" placeholder="Selling Price">
+<input id="stock" placeholder="Stock Quantity">
+
+<button class="add-btn" onclick="add()">Add Product</button>
+</div>
+
+<div id="productsSection" class="section">
+<h3>📦 Products</h3>
+<div id="list"></div>
+</div>
+
+<!-- 🔷 PRODUCTS LIST -->
+<div class="card">
+<h3 style="color:#facc15">📦 Products</h3>
+<div id="list"></div>
+</div>
+
+</div>
+
+<div class="card" style="
+background:linear-gradient(145deg,#020617,#0f172a);
+border:1px solid rgba(255,255,255,0.1);
+border-radius:16px;
+padding:10px;
+">
+
+<h3 style="color:#a78bfa">🤖 AI Assistant</h3>
+
+<div id="aiBox" style="
+height:200px;
+overflow-y:auto;
+padding:8px;
+background:rgba(0,0,0,0.4);
+border-radius:10px;
+margin-bottom:10px;
+font-size:13px;
+"></div>
+
+<div style="display:flex;gap:5px">
+<input id="aiInput" placeholder="Ask anything..." style="flex:1">
+<button onclick="askAI()" style="background:#8b5cf6;color:white">Send</button>
+</div>
+
+</div>
+
+<!-- STATS -->
+<div id="stats" class="section">
+<div id="statsBox"></div>
+</div>
+
+<script>
+function hideAll(){
+
+document.getElementById("analyticsSection").style.display="none"
+document.getElementById("productsSection").style.display="none"
+document.getElementById("activitySection").style.display="none"
+
+}
+
+document.getElementById("aiInput").addEventListener("keydown", function(e){
+
+if(e.key === "Enter"){
+e.preventDefault()
+askAI()
+}
+
+})
+
+function showAll(){
+
+document.getElementById("analyticsSection").style.display="block"
+document.getElementById("productsSection").style.display="block"
+document.getElementById("activitySection").style.display="block"
+
+}
+
+function askAI(){
+
+let input = document.getElementById("aiInput")
+let q = input.value.trim()
+
+if(!q) return
+
+// show user message
+document.getElementById("aiBox").innerHTML += `
+<div style="text-align:right;color:#38bdf8;margin:4px">
+${q}
+</div>
+`
+
+// ✅ CLEAR INPUT COMPLETELY (THIS FIX)
+input.value = ""
+input.focus()
+
+fetch("/ai",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({question:q})
+})
+.then(r=>r.json())
+.then(d=>{
+
+document.getElementById("aiBox").innerHTML += `
+<div style="text-align:left;color:#22c55e;margin:4px">
+${d.answer}
+</div>
+`
+
+// auto scroll
+let box = document.getElementById("aiBox")
+box.scrollTop = box.scrollHeight
+
+})
+
+}
+
+function add(){
+fetch("/add",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+name:document.getElementById("name").value,
+buying_price:document.getElementById("buying").value,
+selling_price:document.getElementById("selling").value,
+stock:document.getElementById("stock").value
+})
+})
+.then(r=>r.json())
+.then(d=>{
+
+// refresh data
+load()
+stats()
+
+// ✅ CLEAR INPUT FIELDS (THIS IS THE FIX)
+document.getElementById("name").value = ""
+document.getElementById("buying").value = ""
+document.getElementById("selling").value = ""
+document.getElementById("stock").value = ""
+
+})
+}
+
+function load(){
+fetch("/products")
+.then(r=>r.json())
+.then(d=>{
+
+let html = ""
+
+d.forEach(p=>{
+html += `
+<div class="card">
+
+<div style="font-size:16px;font-weight:bold;color:#38bdf8">
+${p.name}
+</div>
+
+<div>💰 Buy: ${p.buying_price}</div>
+<div>💸 Sell: ${p.selling_price}</div>
+<div>📦 Stock: ${p.stock}</div>
+
+<div style="margin-top:10px;display:flex;gap:6px">
+
+<button class="sell-btn" onclick="sell(${p.id})">Sell</button>
+<button class="edit-btn" onclick="editProduct(${p.id})">Edit</button>
+<button class="delete-btn" onclick="deleteProduct(${p.id})">Delete</button>
+
+</div>
+
+</div>
+`
+})
+
+document.getElementById("list").innerHTML = html
+
+})
+}
+
+function toggleSection(section){
+
+hideAll()
+
+if(section==="analytics"){
+document.getElementById("analyticsSection").style.display="block"
+}
+
+if(section==="products"){
+document.getElementById("productsSection").style.display="block"
+}
+
+if(section==="activity"){
+document.getElementById("activitySection").style.display="block"
+}
+
+}
+
+function loadActivity(){
+
+fetch("/activity")
+.then(r=>r.json())
+.then(d=>{
+
+let html = ""
+
+d.days.forEach(day=>{
+html += `
+<div style="
+display:flex;
+justify-content:space-between;
+padding:5px;
+border-bottom:1px solid rgba(255,255,255,0.1)
+">
+
+<span>${day.date}</span>
+<span style="color:#22c55e">+${day.profit}</span>
+
+</div>
+`
+})
+
+document.getElementById("activityBox").innerHTML = html
+
+})
+}
+
+function deleteProduct(id){
+fetch("/delete",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({id:id})
+})
+.then(r=>r.json())
+.then(d=>{
+console.log(d)
+load()
+})
+}
+
+function manualRefresh(){
+
+let btn = event.target
+btn.innerText = "Refreshing..."
+
+refreshAll().then(()=>{
+btn.innerText = "🔄 Refresh Dashboard"
+})
+
+}
+
+function editProduct(id){
+
+let name = prompt("New name")
+let buying = prompt("New buying price")
+let selling = prompt("New selling price")
+let stock = prompt("New stock")
+
+fetch("/edit",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+id:id,
+name:name,
+buying_price:buying,
+selling_price:selling,
+stock:stock
+})
+})
+.then(r=>r.json())
+.then(d=>{
+console.log(d)
+load()
+})
+}
+
+function stats(){
+fetch("/analytics")
+.then(r=>r.json())
+.then(d=>{
+
+document.getElementById("statsBox").innerHTML = `
+<div class="stat-card">💰 Investment:${d.inventory_value} </div>
+<div class="stat-card">📈 Profit: ${d.profit}</div>
+<div class="stat-card">💵 Revenue: ${d.revenue}</div>
+<div class="stat-card">📦 Products: ${d.products_count}</div>
+`
+})
+}
+
+function sell(id){
+
+let qty = prompt("Enter quantity")
+let discount = prompt("Discount (optional)") || 0
+
+fetch("/sell",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+id:id,
+quantity:qty,
+discount:discount
+})
+})
+.then(r=>r.json())
+.then(d=>{
+if(d.error){
+alert(d.error)
+}else{
+alert("Profit: " + d.profit)
+
+load()   // refresh products
+stats()  // refresh analytics
+}
+})
+}
+async function refreshAll(){
+
+await load()
+await stats()
+
+}
+showAll()
+function manualRefresh(){
+refreshAll()
+}
+
+</script>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Business System Login</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(135deg,#050814,#0b1220);
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.card{
+width:320px;
+background:rgba(255,255,255,0.05);
+padding:25px;
+border-radius:20px;
+backdrop-filter:blur(15px);
+border:1px solid rgba(255,255,255,0.1);
+box-shadow:0 0 30px rgba(0,0,0,0.4);
+}
+
+h2{text-align:center;margin-bottom:20px}
+
+input{
+width:100%;
+padding:12px;
+margin:8px 0;
+border:none;
+border-radius:12px;
+background:rgba(255,255,255,0.08);
+color:white;
+outline:none;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:12px;
+background:linear-gradient(45deg,#3b82f6,#2563eb);
+color:white;
+font-weight:bold;
+cursor:pointer;
+transition:0.2s;
+}
+
+button:active{transform:scale(0.95)}
+
+.small{
+text-align:center;
+font-size:12px;
+opacity:0.7;
+margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h2>⚡ Business System</h2>
+
+<input id="username" placeholder="Username">
+<input id="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+<button onclick="register()">Register</button>
+
+<div class="small">Secure Multi-User Dashboard</div>
+</div>
+
+<script>
+function register(){
+
+fetch("/register",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+username:document.getElementById("username").value,
+password:document.getElementById("password").value
+})
+})
+.then(r=>r.json())
+.then(d=>{
+
+if(d.message){
+alert("Registered successfully")
+return
+}
+
+if(d.error){
+
+let msg = d.error + "\n\nSuggestions:\n"
+
+if(d.suggestions){
+d.suggestions.forEach(s=>{
+msg += "• " + s + "\n"
+})
+}
+
+alert(msg)
+}
+
+})
+
+}
+
+function deleteProduct(id){
+fetch("/delete",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({id:id})
+})
+.then(r=>r.json())
+.then(d=>{
+console.log("DELETE:", d)
+load()
+stats()
+})
+}
+
+function editProduct(id,name,buy,sell,stock){
+
+let newName = prompt("Name", name)
+let newBuy = prompt("Buying", buy)
+let newSell = prompt("Selling", sell)
+let newStock = prompt("Stock", stock)
+
+fetch("/edit",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+id:id,
+name:newName,
+buying_price:newBuy,
+selling_price:newSell,
+stock:newStock
+})
+})
+.then(r=>r.json())
+.then(d=>{
+console.log("EDIT:", d)
+load()
+stats()
+})
+}
+
+function login(){
+
+fetch("/login",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+username:document.getElementById("username").value,
+password:document.getElementById("password").value
+})
+})
+.then(r=>r.json())
+.then(d=>{
+if(d.message){
+window.location="/dashboard"
+}else{
+alert(d.error)
+}
+})
+
+}
+async function refreshAll(){
+
+await load()
+await stats()
+
+}
+showAll()
+</script>
